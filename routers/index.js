@@ -1,48 +1,52 @@
 const express = require("express");
 const router = express.Router();
+const { users, User } = require("../models/User");
 
-const messages = [
-  {
-    text: "Hi there!",
-    user: "Amando",
-    added: new Date()
-  },
-  {
-    text: "Hello World!",
-    user: "Charles",
-    added: new Date()
+// صفحة إنشاء يوزر
+router.get("/createUser", (req, res) => {
+  res.render("createUser");
+});
+
+// استقبال بيانات يوزر جديد
+router.post("/users", (req, res) => {
+  const { name, email, age, bio } = req.body;
+  if (!email.includes("@")) {
+    return res.send("Invalid email format!");
   }
-];
-
-// الصفحة الرئيسية
-router.get("/", (req, res) => {
-  res.render("index", { title: "Mini Messageboard", messages: messages });
-});
-
-// صفحة إضافة رسالة جديدة
-router.get("/new", (req, res) => {
-  res.render("form", { title: "New Message" });
-});
-
-// استقبال بيانات الرسالة الجديدة
-router.post("/new", (req, res) => {
-  const messageUser = req.body.messageUser;
-  const messageText = req.body.messageText;
-
-  messages.push({ text: messageText, user: messageUser, added: new Date() });
-  res.redirect("/");
-});
-
-// صفحة تفاصيل الرسالة
-router.get("/message/:id", (req, res) => {
-  const id = req.params.id;
-  const message = messages[id];
-
-  if (!message) {
-    return res.status(404).send("Message not found");
+  if (age && (age < 18 || age > 120)) {
+    return res.send("Age must be between 18 and 120.");
+  }
+  if (bio && bio.length > 200) {
+    return res.send("Bio must be less than 200 characters.");
   }
 
-  res.render("message", { title: "Message Details", message: message });
+  const newUser = new User(name, email, age, bio);
+  users.push(newUser);
+  res.redirect("/users");
+});
+
+// عرض كل المستخدمين
+router.get("/users", (req, res) => {
+  res.render("users", { users });
+});
+
+// البحث
+router.get("/search", (req, res) => {
+  const { name, email } = req.query;
+  let results = users;
+
+  if (name) {
+    results = results.filter(u => 
+      u.name.toLowerCase().includes(name.toLowerCase())
+    );
+  }
+  if (email) {
+    results = results.filter(u =>
+      u.email.toLowerCase().includes(email.toLowerCase())
+    );
+  }
+
+  res.render("search", { results });
 });
 
 module.exports = router;

@@ -1,0 +1,19 @@
+<h1>Search Users</h1>
+<form method="GET" action="/search">
+  <input type="text" name="name" placeholder="Search by name" />
+  <input type="email" name="email" placeholder="Search by email" />
+  <button type="submit">Search</button>
+</form>
+
+<h2>Results:</h2>
+<ul>
+  <% if (results.length === 0) { %>
+    <li>No users found</li>
+  <% } else { %>
+    <% results.forEach(user => { %>
+      <li>
+        <%= user.name %> - <%= user.email %> - Age: <%= user.age || "N/A" %>
+      </li>
+    <% }) %>
+  <% } %>
+</ul>
